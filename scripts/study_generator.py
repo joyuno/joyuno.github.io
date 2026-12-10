@@ -91,7 +91,7 @@ def generate_html(keyword: str, category: str, tags: list, api_key: str) -> str:
    - 목차 (TOC, 번호 있는 링크)
    - 1. {keyword}란? (정의, 3대 핵심 능력 카드 그리드)
    - 2. 왜 써야 하는가? (기존 대안과 비교표)
-   - 3. 핵심 개념 (ASCII 아키텍처 다이어그램 포함)
+   - 3. 핵심 개념 (Mermaid 아키텍처 다이어그램 포함)
    - 4. 퀵스타트 (설치 → 설정 → 첫 예제, 단계별 코드블록)
    - 5. 핵심 설정 레퍼런스 (표 형태)
    - 6. 실무 팁 & 트러블슈팅 (자주 겪는 문제 + 해결책)
@@ -99,7 +99,7 @@ def generate_html(keyword: str, category: str, tags: list, api_key: str) -> str:
    - Footer
 4. CSS 클래스: .hero, .toc, .section, .concept-grid, .concept-card, .callout, .callout.warn, .diagram, table
 5. Python 코드 예제 우선, CLI 명령어 포함
-6. ASCII 다이어그램으로 아키텍처 시각화 (monospace font, .diagram 클래스)
+6. 아키텍처는 ASCII 박스 그림 대신 `<pre class="mermaid">` 안에 Mermaid 코드(flowchart TB/LR, 필요하면 subgraph·sequenceDiagram)로 작성. 노드 라벨은 큰따옴표로 감싸고, DB는 [("...")], 큐는 [["..."]] 모양. subgraph 제목은 한 줄. 폴더 구조 같은 트리만 .diagram 클래스 텍스트로 쓴다.
 7. 분량: 브라우저 15~20 스크롤 분량
 8. 관련 태그: {tags_str}
 9. 2026.03 작성 날짜 표시
@@ -199,6 +199,13 @@ def run():
     with open(guide_file, 'w', encoding='utf-8') as f:
         f.write(html)
     print(f"  ✓ 파일 저장: {guide_file.name} ({len(html):,} bytes)")
+
+    # Mermaid → 인라인 SVG (가이드는 외부 JS 없는 단독 HTML 이라 미리 렌더링). 실패해도 가이드 발행은 계속한다.
+    try:
+        from render_diagrams import main as render_diagrams
+        render_diagrams([str(guide_file)])
+    except Exception as e:
+        print(f"  ⚠️  다이어그램 렌더링 건너뜀: {e}")
 
     append_study_data(slug, keyword, category, tags, today)
     print("  ✓ _data/study_guides.yml 업데이트")

@@ -25,6 +25,11 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Install Chromium for diagram rendering
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+
       - name: Configure git
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
